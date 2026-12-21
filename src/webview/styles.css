@@ -152,7 +152,7 @@ body {
 
 #new-tab-btn:focus-visible,
 .tab-item:focus-visible,
-#empty-new-btn:focus-visible {
+.empty-action:focus-visible {
 	outline: 1px solid var(--vscode-focusBorder);
 	outline-offset: -1px;
 }
@@ -190,6 +190,7 @@ body {
 }
 
 .empty-icon {
+	flex-shrink: 0;
 	font-family: var(--vscode-editor-font-family, monospace);
 	font-size: 24px;
 	font-weight: 600;
@@ -198,26 +199,45 @@ body {
 }
 
 .empty-title {
+	flex-shrink: 0;
 	font-size: 13px;
 	user-select: none;
 }
 
-#empty-new-btn {
-	display: inline-flex;
-	align-items: center;
+#empty-actions {
+	display: flex;
+	flex: 0 1 auto;
+	flex-direction: column;
+	align-items: stretch;
 	gap: 6px;
-	padding: 6px 12px;
-	border: none;
-	border-radius: 2px;
-	background: var(--vscode-button-background);
-	color: var(--vscode-button-foreground);
+	width: 100%;
+	max-width: 280px;
+	min-height: 0;
+	margin-top: 4px;
+	padding: 1px;
+	overflow-y: auto;
+}
+
+.empty-action {
+	display: block;
+	flex-shrink: 0;
+	width: 100%;
+	padding: 10px 12px;
+	overflow: hidden;
+	border: 1px solid var(--vscode-panel-border, var(--vscode-sideBar-border, transparent));
+	border-radius: 8px;
+	background: transparent;
+	color: var(--vscode-foreground);
 	font-family: inherit;
 	font-size: 12px;
+	text-align: center;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 	cursor: pointer;
 }
 
-#empty-new-btn:hover {
-	background: var(--vscode-button-hoverBackground);
+.empty-action:hover {
+	background: var(--vscode-list-hoverBackground, rgba(128, 128, 128, 0.15));
 }
 
 #terminals-host {

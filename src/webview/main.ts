@@ -33,7 +33,7 @@ const isMac = /Mac|iPhone|iPad|iPod/i.test(navigator.platform);
 const tabsListEl = document.getElementById('tabs-list') as HTMLDivElement;
 const newTabBtn = document.getElementById('new-tab-btn') as HTMLButtonElement;
 const emptyStateEl = document.getElementById('empty-state') as HTMLDivElement;
-const emptyNewBtn = document.getElementById('empty-new-btn') as HTMLButtonElement;
+const emptyActionsEl = document.getElementById('empty-actions') as HTMLDivElement;
 const terminalsHostEl = document.getElementById('terminals-host') as HTMLDivElement;
 const launchMenuEl = document.getElementById('launch-menu') as HTMLDivElement;
 
@@ -121,6 +121,31 @@ function applyAppearanceConfig(config: TerminalAppearanceConfig): void {
 
 function updateEmptyState(): void {
 	emptyStateEl.classList.toggle('hidden', tabOrder.length > 0);
+}
+
+function renderEmptyStateActions(): void {
+	emptyActionsEl.replaceChildren();
+
+	const addAction = (label: string, onSelect: () => void, secondary = false) => {
+		const btn = document.createElement('button');
+		btn.type = 'button';
+		btn.className = secondary ? 'empty-action secondary' : 'empty-action';
+		btn.textContent = label;
+		btn.addEventListener('click', onSelect);
+		emptyActionsEl.append(btn);
+	};
+
+	addAction('Empty terminal', () => createTab(undefined));
+	launchOptions.forEach((opt, index) => {
+		addAction(opt.name, () => createTab(index));
+	});
+	addAction(
+		'Configure launch options…',
+		() => {
+			vscode.postMessage({ type: 'openSettings' });
+		},
+		true
+	);
 }
 
 function measureAndFitTab(tab: TabState): { cols: number; rows: number } {
@@ -482,11 +507,10 @@ function positionLaunchMenu(anchor: HTMLElement): void {
 	launchMenuEl.style.top = '0px';
 	const menuRect = launchMenuEl.getBoundingClientRect();
 
-	let left = anchorRect.right - menuRect.width;
-	if (anchor === emptyNewBtn) {
-		left = anchorRect.left + (anchorRect.width - menuRect.width) / 2;
-	}
-	left = Math.max(margin, Math.min(left, window.innerWidth - menuRect.width - margin));
+	const left = Math.max(
+		margin,
+		Math.min(anchorRect.right - menuRect.width, window.innerWidth - menuRect.width - margin)
+	);
 
 	let top = anchorRect.bottom + 4;
 	if (top + menuRect.height > window.innerHeight - margin) {
@@ -527,11 +551,6 @@ function closeLaunchMenu(): void {
 newTabBtn.addEventListener('click', (event) => {
 	event.stopPropagation();
 	openLaunchMenu(newTabBtn);
-});
-
-emptyNewBtn.addEventListener('click', (event) => {
-	event.stopPropagation();
-	openLaunchMenu(emptyNewBtn);
 });
 
 document.addEventListener('click', (event) => {
@@ -599,6 +618,7 @@ window.addEventListener('message', (event: MessageEvent<ExtensionToWebviewMessag
 	switch (message.type) {
 		case 'init': {
 			launchOptions = message.launchOptions;
+			renderEmptyStateActions();
 			applyAppearanceConfig(message.config);
 			updateEmptyState();
 			return;
@@ -609,6 +629,7 @@ window.addEventListener('message', (event: MessageEvent<ExtensionToWebviewMessag
 		}
 		case 'launchOptions': {
 			launchOptions = message.launchOptions;
+			renderEmptyStateActions();
 			if (menuOpen && menuAnchor) {
 				renderLaunchMenu();
 				positionLaunchMenu(menuAnchor);
@@ -676,4 +697,5 @@ window.addEventListener('message', (event: MessageEvent<ExtensionToWebviewMessag
 	}
 });
 
+renderEmptyStateActions();
 vscode.postMessage({ type: 'ready' });

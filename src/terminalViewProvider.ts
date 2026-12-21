@@ -491,10 +491,7 @@ export class TerminalViewProvider implements vscode.WebviewViewProvider, vscode.
 			<div id="empty-state">
 				<div class="empty-icon" aria-hidden="true">&gt;_</div>
 				<div class="empty-title">No open terminals</div>
-				<button id="empty-new-btn" type="button" aria-haspopup="menu" aria-expanded="false">
-					<span>New Terminal</span>
-					<span class="chevron" aria-hidden="true">▾</span>
-				</button>
+				<div id="empty-actions" role="group" aria-label="New terminal options"></div>
 			</div>
 			<div id="terminals-host"></div>
 		</div>
