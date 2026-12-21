@@ -3,6 +3,7 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import * as vscode from 'vscode';
 import { getNodePtyCandidatePaths, loadNodePty } from '../pty/ptyLoader';
+import { TerminalNumberPool } from '../terminalNumberPool';
 import {
 	buildTerminalEnv,
 	resolveShell,
@@ -12,6 +13,27 @@ import {
 } from '../pty/terminalEnvironment';
 
 suite('CLI Side Panel Test Suite', () => {
+	suite('TerminalNumberPool', () => {
+		test('reuses the lowest number released by a closed terminal', () => {
+			const pool = new TerminalNumberPool();
+			assert.deepStrictEqual([pool.acquire(), pool.acquire(), pool.acquire()], [1, 2, 3]);
+
+			pool.release(2);
+			assert.strictEqual(pool.acquire(), 2);
+			assert.strictEqual(pool.acquire(), 4);
+		});
+
+		test('starts again at 1 after all terminals are closed', () => {
+			const pool = new TerminalNumberPool();
+			pool.acquire();
+			pool.acquire();
+			pool.release(1);
+			pool.release(2);
+
+			assert.strictEqual(pool.acquire(), 1);
+		});
+	});
+
 	suite('terminalEnvironment helpers', () => {
 		test('resolveWorkspaceCwd prioritizes active editor folder, then first workspace, then home', () => {
 			assert.strictEqual(

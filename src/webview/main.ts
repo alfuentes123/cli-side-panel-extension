@@ -8,6 +8,7 @@ import type {
 	TerminalAppearanceConfig,
 	WebviewToExtensionMessage,
 } from '../protocol';
+import { TerminalNumberPool } from '../terminalNumberPool';
 
 interface VsCodeApi {
 	postMessage(message: WebviewToExtensionMessage): void;
@@ -18,6 +19,7 @@ declare function acquireVsCodeApi(): VsCodeApi;
 interface TabState {
 	readonly id: string;
 	readonly title: string;
+	readonly emptyTerminalNumber: number | undefined;
 	readonly tabEl: HTMLDivElement;
 	readonly paneEl: HTMLDivElement;
 	readonly term: Terminal;
@@ -39,10 +41,10 @@ const launchMenuEl = document.getElementById('launch-menu') as HTMLDivElement;
 
 const tabs = new Map<string, TabState>();
 const tabOrder: string[] = [];
+const emptyTerminalNumbers = new TerminalNumberPool();
 
 let activeTabId: string | undefined;
 let tabIdSeq = 0;
-let emptyTerminalSeq = 0;
 let launchOptions: LaunchOption[] = [];
 let appearanceConfig: TerminalAppearanceConfig = {
 	fontFamily: 'Consolas, "Courier New", monospace',
@@ -250,6 +252,9 @@ function closeTab(tabId: string): void {
 	}
 
 	tabs.delete(tabId);
+	if (tab.emptyTerminalNumber !== undefined) {
+		emptyTerminalNumbers.release(tab.emptyTerminalNumber);
+	}
 	tab.term.dispose();
 	tab.tabEl.remove();
 	tab.paneEl.remove();
@@ -269,7 +274,14 @@ function createTab(launchOptionIndex?: number): void {
 	const option =
 		typeof launchOptionIndex === 'number' ? launchOptions[launchOptionIndex] : undefined;
 	const tabId = `tab-${++tabIdSeq}`;
-	const title = option ? option.name : `Terminal ${++emptyTerminalSeq}`;
+	let title: string;
+	let emptyTerminalNumber: number | undefined;
+	if (option) {
+		title = option.name;
+	} else {
+		emptyTerminalNumber = emptyTerminalNumbers.acquire();
+		title = `Terminal ${emptyTerminalNumber}`;
+	}
 
 	const tabEl = document.createElement('div');
 	tabEl.className = 'tab-item';
@@ -332,6 +344,7 @@ function createTab(launchOptionIndex?: number): void {
 	const tabState: TabState = {
 		id: tabId,
 		title,
+		emptyTerminalNumber,
 		tabEl,
 		paneEl,
 		term,
