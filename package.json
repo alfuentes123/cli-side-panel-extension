@@ -2,7 +2,7 @@
   "name": "cli-side-panel-extension",
   "displayName": "CLI Side Panel",
   "description": "A simple VS Code extension that opens independent CLI tools and terminals in the secondary side bar with custom commands.",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "publisher": "AlfonsoFuentes",
   "icon": "./media/cli-side-panel.png",
   "license": "MIT",
